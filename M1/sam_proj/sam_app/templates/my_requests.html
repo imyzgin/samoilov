@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Мои заявки</h2>
+{% if requests %}
+    {% for req in requests %}
+        <div>
+            <p>Транспорт: {{ req.get_transport_display }}</p>
+            <p>Дата начала: {{ req.start_date }}</p>
+            <p>Оплата: {{ req.get_payment_display }}</p>
+            <p>Статус: {{ req.get_status_display }}</p>
+            <p>Создана: {{ req.created_at }}</p>
+            {% if req.status == 'finished' %}
+                {% if req.review %}
+                    <p>Отзыв оставлен</p>
+                {% else %}
+                    <a href="{% url 'leave_review' req.id %}">Оставить отзыв</a>
+                {% endif %}
+            {% endif %}
+        </div>
+        <hr>
+    {% endfor %}
+{% else %}
+    <p>У вас пока нет заявок</p>
+    <a href="{% url 'create_request' %}">Записаться на обучение</a>
+{% endif %}
+{% endblock %}

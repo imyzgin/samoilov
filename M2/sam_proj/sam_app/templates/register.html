@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+
+{% block extra_styles %}
+<style>
+    .register-container {
+        max-width: 560px;
+        margin: 20px auto;
+        background-color: #ffffff;
+        padding: 40px;
+        border-radius: 12px;
+        border: 1px solid #e9ecef;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+    }
+    
+    .register-container h2 {
+        text-align: center;
+        color: #0d47a1;
+        margin-bottom: 6px;
+    }
+    
+    .register-subtitle {
+        text-align: center;
+        color: #6c757d;
+        font-size: 15px;
+        margin-bottom: 28px;
+    }
+    
+    .form-group {
+        margin-bottom: 16px;
+    }
+    
+    .form-group label {
+        display: block;
+        font-weight: 700;
+        color: #0d47a1;
+        margin-bottom: 5px;
+        font-size: 14px;
+    }
+    
+    .form-group input {
+        width: 100%;
+        padding: 10px 14px;
+        border: 2px solid #e9ecef;
+        border-radius: 6px;
+        font-family: 'PT Sans', sans-serif;
+        font-size: 16px;
+        transition: all 0.3s;
+        background-color: #f8f9fa;
+    }
+    
+    .form-group input:focus {
+        outline: none;
+        border-color: #007bff;
+        background-color: #ffffff;
+        box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+    }
+    
+    .form-group .errorlist {
+        list-style: none;
+        padding: 0;
+        margin: 4px 0 0 0;
+        color: #dc3545;
+        font-size: 14px;
+    }
+    
+    .form-group .helptext {
+        display: block;
+        font-size: 12px;
+        font-style: italic;
+        color: #6c757d;
+        margin-top: 3px;
+    }
+    
+    .non-field-errors {
+        background-color: #f8d7da;
+        color: #721c24;
+        padding: 10px 16px;
+        border-radius: 6px;
+        margin-bottom: 20px;
+        border: 1px solid #f5c6cb;
+    }
+    
+    .register-btn {
+        width: 100%;
+        padding: 14px;
+        background-color: #007bff;
+        color: #ffffff;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-family: 'PT Sans', sans-serif;
+        font-size: 18px;
+        font-weight: 700;
+        transition: all 0.3s;
+        margin-top: 6px;
+    }
+    
+    .register-btn:hover {
+        background-color: #0d47a1;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 16px rgba(0, 123, 255, 0.3);
+    }
+    
+    .register-footer {
+        text-align: center;
+        margin-top: 22px;
+        font-size: 15px;
+        color: #6c757d;
+    }
+    
+    .register-footer a {
+        color: #007bff;
+        text-decoration: none;
+        font-weight: 700;
+    }
+    
+    .register-footer a:hover {
+        color: #0d47a1;
+        text-decoration: underline;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="register-container">
+    <h2>Регистрация</h2>
+    <p class="register-subtitle">Создайте аккаунт для записи на обучение</p>
+    
+    {% if form.non_field_errors %}
+        <div class="non-field-errors">{{ form.non_field_errors }}</div>
+    {% endif %}
+    
+    <form method="post">
+        {% csrf_token %}
+        
+        {% for field in form %}
+            <div class="form-group">
+                {{ field.label_tag }}
+                {{ field }}
+                {% if field.help_text %}
+                    <span class="helptext">{{ field.help_text }}</span>
+                {% endif %}
+                {% if field.errors %}
+                    {{ field.errors }}
+                {% endif %}
+            </div>
+        {% endfor %}
+        
+        <button type="submit" class="register-btn">Зарегистрироваться</button>
+    </form>
+    
+    <div class="register-footer">
+        Уже есть аккаунт? <a href="{% url 'login' %}">Войти</a>
+    </div>
+</div>
+{% endblock %}

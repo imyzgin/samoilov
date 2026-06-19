@@ -1,0 +1,136 @@
+{% load static %}
+<header>
+    <div class="header-container">
+        <a href="{% url 'index' %}" class="logo-section">
+            <img src="{% static 'image/logo2.svg' %}" alt="Логотип" class="logo-img">
+            <span class="logo-text">Пассажирам.РФ</span>
+        </a>
+        <nav class="main-nav">
+            {% if user.is_authenticated %}
+                <a href="{% url 'create_request' %}">Записаться</a>
+                <a href="{% url 'my_requests' %}">Мои заявки</a>
+                {% if user.is_staff %}
+                    <a href="{% url 'admin_panel' %}">Управление</a>
+                {% endif %}
+                <span class="username">{{ user.username }}</span>
+                <a href="{% url 'logout' %}" class="btn-logout">Выйти</a>
+            {% else %}
+                <a href="{% url 'login' %}" class="btn-login">Вход</a>
+                <a href="{% url 'register' %}" class="btn-register">Регистрация</a>
+            {% endif %}
+        </nav>
+    </div>
+</header>
+
+<style>
+    header {
+        background-color: #ffffff;
+        border-bottom: 3px solid #007bff;
+        padding: 10px 0;
+        box-shadow: 0 2px 12px rgba(0, 123, 255, 0.06);
+    }
+    
+    .header-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .logo-section {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        text-decoration: none;
+        cursor: pointer;
+    }
+    
+    .logo-img {
+        height: 42px;
+        width: auto;
+        display: block;
+    }
+    
+    .logo-text {
+        font-family: 'PT Sans', sans-serif;
+        font-size: 22px;
+        font-weight: 700;
+        color: #0d47a1;
+        letter-spacing: 0.5px;
+        transition: color 0.3s;
+    }
+    
+    .logo-section:hover .logo-text {
+        color: #007bff;
+    }
+    
+    .main-nav {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .main-nav a {
+        font-family: 'PT Sans', sans-serif;
+        font-size: 16px;
+        color: #6c757d;
+        text-decoration: none;
+        padding: 8px 16px;
+        border-radius: 6px;
+        transition: all 0.3s;
+    }
+    
+    .main-nav a:hover:not(.btn-login):not(.btn-register):not(.btn-logout) {
+        color: #007bff;
+        background-color: rgba(0, 123, 255, 0.06);
+    }
+    
+    .username {
+        font-family: 'PT Sans', sans-serif;
+        font-size: 16px;
+        font-weight: 700;
+        color: #0d47a1;
+        padding: 6px 14px;
+        background-color: #f8f9fa;
+        border-radius: 20px;
+        border: 1px solid #e9ecef;
+    }
+    
+    .btn-logout {
+        color: #dc3545;
+        font-weight: 700;
+        padding: 8px 16px;
+    }
+    
+    .btn-logout:hover {
+        background-color: rgba(220, 53, 69, 0.08);
+    }
+    
+    .btn-login {
+        background-color: transparent;
+        border: 2px solid #007bff;
+        color: #007bff;
+        font-weight: 700;
+        padding: 6px 22px;
+        border-radius: 6px;
+    }
+    
+    .btn-login:hover {
+        background-color: #007bff;
+        color: #ffffff;
+    }
+    
+    .btn-register {
+        background-color: #007bff;
+        color: #ffffff;
+        font-weight: 700;
+        padding: 8px 22px;
+        border-radius: 6px;
+    }
+    
+    .btn-register:hover {
+        background-color: #0d47a1;
+    }
+</style>

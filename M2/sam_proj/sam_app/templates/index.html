@@ -1,0 +1,208 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_styles %}
+<style>
+    .hero-section {
+        background: linear-gradient(135deg, #e8f0fe 0%, #ffffff 100%);
+        padding: 40px 30px;
+        border-radius: 12px;
+        border: 1px solid #e9ecef;
+        margin-bottom: 30px;
+    }
+    
+    .hero-section h1 {
+        color: #0d47a1;
+        margin-bottom: 12px;
+    }
+    
+    .hero-section p {
+        font-size: 18px;
+        color: #6c757d;
+        line-height: 1.7;
+    }
+    
+    .hero-section ul {
+        list-style: none;
+        padding: 0;
+        margin: 12px 0 0 0;
+    }
+    
+    .hero-section ul li {
+        padding: 6px 0;
+        font-size: 16px;
+        color: #333;
+        padding-left: 30px;
+        position: relative;
+    }
+    
+    .hero-section ul li::before {
+        content: '●';
+        color: #007bff;
+        font-weight: 700;
+        position: absolute;
+        left: 0;
+        font-size: 18px;
+    }
+    
+    .slider-section {
+        margin-bottom: 30px;
+    }
+    
+    .slider-wrapper {
+        position: relative;
+        background-color: #ffffff;
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid #e9ecef;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+    }
+    
+    .slider-container {
+        position: relative;
+        height: 380px;
+        overflow: hidden;
+    }
+    
+    .slide-track {
+        display: flex;
+        transition: transform 1s ease-in-out;
+        height: 100%;
+    }
+    
+    .slide {
+        min-width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: #f8f9fa;
+    }
+    
+    .slide img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+    
+    .slider-dots {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        padding: 14px 0;
+        background-color: #ffffff;
+    }
+    
+    .dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background-color: #dee2e6;
+        border: none;
+        cursor: pointer;
+        transition: all 0.3s;
+        padding: 0;
+    }
+    
+    .dot.active {
+        background-color: #007bff;
+        transform: scale(1.2);
+    }
+    
+    .dot:hover {
+        background-color: #0d47a1;
+    }
+    
+    
+    
+    
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="hero-section">
+    <h1>Стань профессиональным водителем!</h1>
+    <p>Мы предоставляем услуги по обучению водителей пассажирским перевозкам</p>
+    <ul>
+        <li>Автобус</li>
+        <li>Электробус</li>
+        <li>Трамвай</li>
+    </ul>
+</div>
+
+<div class="slider-section">
+    <div class="slider-wrapper">
+        <div class="slider-container">
+            <div class="slide-track" id="slideTrack">
+                <div class="slide">
+                    <img src="{% static 'image/slide1.jpg' %}" alt="Обучение вождению">
+                </div>
+                <div class="slide">
+                    <img src="{% static 'image/slide2.jpg' %}" alt="Автобусы">
+                </div>
+                <div class="slide">
+                    <img src="{% static 'image/slide3.jpg' %}" alt="Электробусы">
+                </div>
+                <div class="slide">
+                    <img src="{% static 'image/slide4.jpg' %}" alt="Трамваи">
+                </div>
+            </div>
+        </div>
+        <div class="slider-dots" id="dotsContainer">
+            <button class="dot active" data-index="0"></button>
+            <button class="dot" data-index="1"></button>
+            <button class="dot" data-index="2"></button>
+            <button class="dot" data-index="3"></button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentSlide = 0;
+    const totalSlides = 4;
+    const track = document.getElementById('slideTrack');
+    const dots = document.querySelectorAll('.dot');
+    let autoSlideInterval;
+    
+    function goToSlide(index) {
+        currentSlide = index;
+        updateSlider();
+    }
+    
+    function updateSlider() {
+        track.style.transform = 'translateX(-' + (currentSlide * 100) + '%)';
+        
+        dots.forEach(function(dot, index) {
+            if (index === currentSlide) {
+                dot.classList.add('active');
+            } else {
+                dot.classList.remove('active');
+            }
+        });
+    }
+    
+    function nextSlide() {
+        currentSlide = (currentSlide + 1) % totalSlides;
+        updateSlider();
+    }
+    
+    function startAutoSlide() {
+        autoSlideInterval = setInterval(nextSlide, 3000);
+    }
+    
+    function stopAutoSlide() {
+        clearInterval(autoSlideInterval);
+    }
+    
+    dots.forEach(function(dot, index) {
+        dot.addEventListener('click', function() {
+            stopAutoSlide();
+            goToSlide(index);
+            startAutoSlide();
+        });
+    });
+    
+    startAutoSlide();
+</script>
+{% endblock %}

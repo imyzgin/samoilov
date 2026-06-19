@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+
+{% block extra_styles %}
+<style>
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+    }
+    
+    .page-header h1 {
+        margin-bottom: 0;
+    }
+    
+    .request-card {
+        background-color: #ffffff;
+        border: 1px solid #e9ecef;
+        border-radius: 10px;
+        padding: 20px 25px;
+        margin-bottom: 14px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        transition: all 0.3s;
+    }
+    
+    .request-card:hover {
+        border-color: #007bff;
+        box-shadow: 0 4px 16px rgba(0, 123, 255, 0.06);
+    }
+    
+    .request-info {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+    }
+    
+    .request-info .transport {
+        font-weight: 700;
+        color: #0d47a1;
+        font-size: 18px;
+    }
+    
+    .request-info .detail {
+        color: #6c757d;
+        font-size: 14px;
+    }
+    
+    .request-info .detail strong {
+        color: #333;
+    }
+    
+    .request-status {
+        display: inline-block;
+        padding: 4px 16px;
+        border-radius: 20px;
+        font-weight: 700;
+        font-size: 13px;
+    }
+    
+    .status-new {
+        background-color: #fff3cd;
+        color: #856404;
+    }
+    
+    .status-in_progress {
+        background-color: #cce5ff;
+        color: #004085;
+    }
+    
+    .status-finished {
+        background-color: #d4edda;
+        color: #155724;
+    }
+    
+    .request-actions {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+    }
+    
+    .review-label {
+        color: #6c757d;
+        font-size: 14px;
+        font-style: italic;
+    }
+    
+    .empty-state {
+        background-color: #ffffff;
+        padding: 50px 30px;
+        border-radius: 12px;
+        border: 1px solid #e9ecef;
+        text-align: center;
+    }
+    
+    .empty-state p {
+        font-size: 18px;
+        color: #6c757d;
+        margin-bottom: 16px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Мои заявки</h1>
+    <a href="{% url 'create_request' %}" class="btn">+ Новая заявка</a>
+</div>
+
+{% if requests %}
+    {% for req in requests %}
+        <div class="request-card">
+            <div class="request-info">
+                <span class="transport">{{ req.get_transport_display }}</span>
+                <span class="detail"><strong>Дата:</strong> {{ req.start_date|date:"d.m.Y" }}</span>
+                <span class="detail"><strong>Оплата:</strong> {{ req.get_payment_display }}</span>
+                <span class="detail"><strong>Создана:</strong> {{ req.created_at|date:"d.m.Y H:i" }}</span>
+            </div>
+            <div class="request-actions">
+                <span class="request-status status-{{ req.status }}">
+                    {{ req.get_status_display }}
+                </span>
+                {% if req.status == 'finished' %}
+                    {% if req.review %}
+                        <span class="review-label">✓ Отзыв оставлен</span>
+                    {% else %}
+                        <a href="{% url 'leave_review' req.id %}" class="btn btn-sm">Оставить отзыв</a>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    {% endfor %}
+{% else %}
+    <div class="empty-state">
+        <p>У вас пока нет заявок</p>
+        <a href="{% url 'create_request' %}" class="btn">Записаться на обучение</a>
+    </div>
+{% endif %}
+{% endblock %}

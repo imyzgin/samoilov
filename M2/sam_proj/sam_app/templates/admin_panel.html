@@ -1,0 +1,261 @@
+{% extends 'base.html' %}
+
+{% block extra_styles %}
+<style>
+    .admin-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+    }
+    
+    .admin-header h1 {
+        margin-bottom: 0;
+    }
+    
+    .admin-table {
+        width: 100%;
+        border-collapse: collapse;
+        background-color: #ffffff;
+        border-radius: 10px;
+        overflow: hidden;
+        border: 1px solid #e9ecef;
+    }
+    
+    .admin-table thead {
+        background-color: #f8f9fa;
+    }
+    
+    .admin-table th {
+        padding: 14px 18px;
+        text-align: left;
+        font-weight: 700;
+        color: #0d47a1;
+        border-bottom: 2px solid #e9ecef;
+        font-size: 15px;
+    }
+    
+    .admin-table td {
+        padding: 12px 18px;
+        border-bottom: 1px solid #f0f0f0;
+        vertical-align: middle;
+    }
+    
+    .admin-table tbody tr:hover {
+        background-color: #f8f9fa;
+    }
+    
+    .admin-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+    
+    .admin-table select {
+        padding: 6px 12px;
+        border: 2px solid #e9ecef;
+        border-radius: 4px;
+        font-family: 'PT Sans', sans-serif;
+        font-size: 14px;
+        background-color: #f8f9fa;
+        transition: all 0.3s;
+    }
+    
+    .admin-table select:focus {
+        outline: none;
+        border-color: #007bff;
+    }
+    
+    .admin-table .btn-small {
+        padding: 6px 16px;
+        background-color: #007bff;
+        color: #ffffff;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-family: 'PT Sans', sans-serif;
+        font-size: 14px;
+        font-weight: 700;
+        transition: all 0.3s;
+    }
+    
+    .admin-table .btn-small:hover {
+        background-color: #0d47a1;
+    }
+    
+    .status-badge {
+        display: inline-block;
+        padding: 3px 14px;
+        border-radius: 20px;
+        font-weight: 700;
+        font-size: 13px;
+    }
+    
+    .status-new {
+        background-color: #fff3cd;
+        color: #856404;
+    }
+    
+    .status-in_progress {
+        background-color: #cce5ff;
+        color: #004085;
+    }
+    
+    .status-finished {
+        background-color: #d4edda;
+        color: #155724;
+    }
+    
+    .pagination-wrapper {
+        margin: 25px 0;
+        text-align: center;
+    }
+    
+    .pagination {
+        display: inline-flex;
+        background-color: #ffffff;
+        border: 1px solid #e9ecef;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+    
+    .pagination a,
+    .pagination .current-page {
+        display: inline-block;
+        padding: 10px 24px;
+        text-decoration: none;
+        color: #007bff;
+        font-family: 'PT Sans', sans-serif;
+        font-size: 16px;
+        font-weight: 700;
+        transition: all 0.3s;
+        border-right: 1px solid #e9ecef;
+    }
+    
+    .pagination a:last-child {
+        border-right: none;
+    }
+    
+    .pagination a:hover {
+        background-color: #f8f9fa;
+        color: #0d47a1;
+    }
+    
+    .pagination .current-page {
+        background-color: #007bff;
+        color: #ffffff;
+        cursor: default;
+    }
+    
+    .pagination .disabled {
+        color: #adb5bd;
+        padding: 10px 24px;
+        border-right: 1px solid #e9ecef;
+        display: inline-block;
+        cursor: default;
+        font-family: 'PT Sans', sans-serif;
+        font-size: 16px;
+        font-weight: 700;
+    }
+    
+    .pagination .disabled:last-child {
+        border-right: none;
+    }
+    
+    .total-count {
+        text-align: center;
+        color: #6c757d;
+        font-size: 14px;
+        font-style: italic;
+        margin-top: 12px;
+    }
+    
+    .empty-state {
+        background-color: #ffffff;
+        padding: 50px 30px;
+        border-radius: 12px;
+        border: 1px solid #e9ecef;
+        text-align: center;
+    }
+    
+    .empty-state p {
+        font-size: 18px;
+        color: #6c757d;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="admin-header">
+    <h1>Панель управления</h1>
+    <span class="total-count">Всего заявок: {{ requests.paginator.count }}</span>
+</div>
+
+<h2>Заявки на обучение</h2>
+
+{% if requests %}
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>№</th>
+                <th>Пользователь</th>
+                <th>Транспорт</th>
+                <th>Дата старта</th>
+                <th>Оплата</th>
+                <th>Статус</th>
+                <th>Действие</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for req in requests %}
+                <tr>
+                    <td>{{ req.id }}</td>
+                    <td>{{ req.user.username }}</td>
+                    <td>{{ req.get_transport_display }}</td>
+                    <td>{{ req.start_date|date:"d.m.Y" }}</td>
+                    <td>{{ req.get_payment_display }}</td>
+                    <td>
+                        <span class="status-badge status-{{ req.status }}">
+                            {{ req.get_status_display }}
+                        </span>
+                    </td>
+                    <td>
+                        <form method="post" style="display: flex; gap: 6px;">
+                            {% csrf_token %}
+                            <input type="hidden" name="request_id" value="{{ req.id }}">
+                            <select name="status">
+                                <option value="new" {% if req.status == 'new' %}selected{% endif %}>Новая</option>
+                                <option value="in_progress" {% if req.status == 'in_progress' %}selected{% endif %}>Идёт обучение</option>
+                                <option value="finished" {% if req.status == 'finished' %}selected{% endif %}>Обучение завершено</option>
+                            </select>
+                            <button type="submit" class="btn-small">Обновить</button>
+                        </form>
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    
+    {% if requests.has_other_pages %}
+        <div class="pagination-wrapper">
+            <div class="pagination">
+                {% if requests.has_previous %}
+                    <a href="?page={{ requests.previous_page_number }}">‹ Назад</a>
+                {% else %}
+                    <span class="disabled">‹ Назад</span>
+                {% endif %}
+                
+                <span class="current-page">{{ requests.number }}</span>
+                
+                {% if requests.has_next %}
+                    <a href="?page={{ requests.next_page_number }}">Вперёд ›</a>
+                {% else %}
+                    <span class="disabled">Вперёд ›</span>
+                {% endif %}
+            </div>
+        </div>
+    {% endif %}
+{% else %}
+    <div class="empty-state">
+        <p>Заявок пока нет</p>
+    </div>
+{% endif %}
+{% endblock %}

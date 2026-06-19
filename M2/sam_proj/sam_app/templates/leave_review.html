@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+
+{% block extra_styles %}
+<style>
+    .review-container {
+        max-width: 600px;
+        margin: 20px 0;
+        background-color: #ffffff;
+        padding: 35px 40px;
+        border-radius: 12px;
+        border: 1px solid #e9ecef;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+    }
+    
+    .review-container h2 {
+        color: #0d47a1;
+        margin-bottom: 6px;
+    }
+    
+    .review-subtitle {
+        color: #6c757d;
+        font-size: 15px;
+        margin-bottom: 25px;
+    }
+    
+    .review-info {
+        background-color: #f8f9fa;
+        padding: 14px 18px;
+        border-radius: 8px;
+        margin-bottom: 25px;
+        border: 1px solid #e9ecef;
+    }
+    
+    .review-info p {
+        margin: 4px 0;
+        font-size: 15px;
+        color: #333;
+    }
+    
+    .review-info strong {
+        color: #0d47a1;
+    }
+    
+    .form-group {
+        margin-bottom: 18px;
+    }
+    
+    .form-group label {
+        display: block;
+        font-weight: 700;
+        color: #0d47a1;
+        margin-bottom: 5px;
+        font-size: 14px;
+    }
+    
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        width: 100%;
+        padding: 10px 14px;
+        border: 2px solid #e9ecef;
+        border-radius: 6px;
+        font-family: 'PT Sans', sans-serif;
+        font-size: 16px;
+        transition: all 0.3s;
+        background-color: #f8f9fa;
+    }
+    
+    .form-group textarea {
+        height: 120px;
+        resize: vertical;
+    }
+    
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+        outline: none;
+        border-color: #007bff;
+        background-color: #ffffff;
+        box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+    }
+    
+    .form-group .errorlist {
+        list-style: none;
+        padding: 0;
+        margin: 4px 0 0 0;
+        color: #dc3545;
+        font-size: 14px;
+    }
+    
+    .review-btn {
+        width: 100%;
+        padding: 14px;
+        background-color: #007bff;
+        color: #ffffff;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-family: 'PT Sans', sans-serif;
+        font-size: 18px;
+        font-weight: 700;
+        transition: all 0.3s;
+        margin-top: 6px;
+    }
+    
+    .review-btn:hover {
+        background-color: #0d47a1;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 16px rgba(0, 123, 255, 0.3);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="review-container">
+    <h2>Оставить отзыв</h2>
+    <p class="review-subtitle">Поделитесь впечатлениями об обучении</p>
+    
+    <div class="review-info">
+        <p><strong>Транспорт:</strong> {{ request_item.get_transport_display }}</p>
+        <p><strong>Дата начала:</strong> {{ request_item.start_date|date:"d.m.Y" }}</p>
+    </div>
+    
+    <form method="post">
+        {% csrf_token %}
+        
+        {% for field in form %}
+            <div class="form-group">
+                {{ field.label_tag }}
+                {{ field }}
+                {% if field.errors %}
+                    {{ field.errors }}
+                {% endif %}
+            </div>
+        {% endfor %}
+        
+        <button type="submit" class="review-btn">Отправить отзыв</button>
+    </form>
+</div>
+{% endblock %}

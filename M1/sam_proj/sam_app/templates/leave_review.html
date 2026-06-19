@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Оставить отзыв</h2>
+<p>Транспорт: {{ request_item.get_transport_display }}</p>
+<p>Дата начала: {{ request_item.start_date }}</p>
+<form method="post">
+    {% csrf_token %}
+    {% for field in form %}
+        <div>
+            {{ field.label_tag }}
+            {{ field }}
+            {% if field.errors %}
+                <div>{{ field.errors }}</div>
+            {% endif %}
+        </div>
+    {% endfor %}
+    <button type="submit">Отправить отзыв</button>
+</form>
+{% endblock %}
